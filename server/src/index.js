@@ -19,25 +19,9 @@ app.use(
     contentSecurityPolicy: false
   })
 );
-const allowedOrigins = (env.clientUrl || '')
-  .split(',')
-  .map((s) => s.trim())
-  .filter(Boolean);
-
 app.use(
   cors({
-    origin(origin, cb) {
-      if (!origin) return cb(null, true);
-      if (env.nodeEnv === 'development') return cb(null, true);
-      if (allowedOrigins.includes(origin)) return cb(null, true);
-      if (/^https:\/\/[a-z0-9-]+\.(web\.app|firebaseapp\.com|onrender\.com)$/i.test(origin)) {
-        return cb(null, true);
-      }
-      if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) {
-        return cb(null, true);
-      }
-      return cb(new Error('Origin not allowed by CORS'));
-    },
+    origin: env.nodeEnv === 'development' ? true : env.clientUrl,
     credentials: true
   })
 );

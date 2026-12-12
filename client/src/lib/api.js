@@ -3,25 +3,8 @@ const INVITE_TOKEN_KEY = 'wedding_invite_token';
 const ADMIN_TOKEN_KEY = 'wedding_admin_token';
 const GUEST_SESSION_KEY = 'wedding_guest_session_id';
 
-export const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
-
-export function resolveApiUrl(path) {
-  if (!path) return '';
-  if (path.startsWith('http://') || path.startsWith('https://')) return path;
-  return `${API_BASE}${path.startsWith('/') ? path : `/${path}`}`;
-}
-
 export function resolveMediaUrl(url) {
-  if (!url) return '';
-  if (url.startsWith('http://') || url.startsWith('https://')) return url;
-  if (
-    url.startsWith('/videos/') ||
-    url.startsWith('/uploads/albums/') ||
-    url.startsWith('/uploads/seed/')
-  ) {
-    return url;
-  }
-  return `${API_BASE}${url.startsWith('/') ? url : `/${url}`}`;
+  return url || '';
 }
 
 export function getGuestSessionId() {
@@ -81,7 +64,7 @@ export async function apiRequest(path, options = {}) {
     if (adminToken) finalHeaders.Authorization = `Bearer ${adminToken}`;
   }
 
-  const response = await fetch(resolveApiUrl(path), {
+  const response = await fetch(path, {
     method,
     headers: finalHeaders,
     body: isFormData ? body : body !== undefined ? JSON.stringify(body) : undefined
@@ -100,7 +83,7 @@ export async function apiRequest(path, options = {}) {
 export function uploadWithProgress(path, formData, onProgress, { admin = false } = {}) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', resolveApiUrl(path));
+    xhr.open('POST', path);
 
     const adminToken = getAdminToken();
     const guestToken = getGuestToken();
